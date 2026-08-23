@@ -1,95 +1,61 @@
 # Business Processing System
 
-This repository contains the foundational scaffolding for the Business Processing System (BPS): a .NET-based API, an Angular UI, and SQL Server backing store.
+This repository contains the foundational Business Processing System (BPS): a .NET Framework Web API, an Angular UI, and a PostgreSQL database schema.
 
 ## Contents
-- `api/` — .NET Web API project (ASP.NET / .NET Framework)
-- `ui/` — Angular frontend project
+- `api/` — ASP.NET Web API 2 project targeting .NET Framework 4.8
+- `ui/` — Angular frontend project with an HTTP service
+- `db/schema.sql` — PostgreSQL database and `tasks` table setup
 - `docs/` — Documentation and quick-start guides
 
 ## Goals
 - Provide a .NET API with Swagger documentation
 - Provide an Angular UI that calls the API
-- Use SQL Server with a `Tasks` table
+- Use PostgreSQL with a `tasks` table
 
 ## Prerequisites
 - Windows
 - Visual Studio (for .NET Framework projects) or .NET SDK (for modern .NET)
 - Node.js & npm
 - Angular CLI (`npm i -g @angular/cli`)
-- SQL Server (LocalDB, Express, or full SQL Server)
+- PostgreSQL 14+ and `psql` (or another PostgreSQL client)
 
-## Quick Start (high level)
+## Quick Start
 
-1. Database
+1. API
 
- - Create database and table using `docs/DB.md` script.
+ - Open `api/Bps.Api.sln` in Visual Studio, restore NuGet packages, and run the API.
+ - Before the first run, right-click `api/setup-urlacl.cmd`, choose **Run as administrator**, and allow it to register the local HTTP URL permission.
+ - Confirm the script prints `API URL permission configured`; if it does not, open **Windows PowerShell as Administrator** and run `netsh http add urlacl url=http://+:5357/ user="%USERDOMAIN%\%USERNAME%" listen=yes`.
+ - Swagger UI is available at `http://localhost:5357/swagger/ui/index`.
+ - The API uses sample in-memory tasks by default, so PostgreSQL is not required for the initial smoke test.
 
-2. API (ASP.NET / .NET Framework)
+2. UI
 
- - Open Visual Studio and create an "ASP.NET Web Application" targeting .NET Framework.
- - Choose Web API template. Add NuGet package `Swashbuckle` (Swashbuckle.Core or Swashbuckle.AspNetCore depending on runtime).
- - Configure connection string in `Web.config` (example below).
-
-Example `Web.config` connection string (replace values):
-
-```xml
-<connectionStrings>
-  <add name="BpsDb" connectionString="Server=localhost;Database=BpsDb;User Id=sa;Password=your_password;" providerName="System.Data.SqlClient" />
-</connectionStrings>
+```powershell
+cd ui
+npm install
+npm start
 ```
 
- - Build and run the API; Swagger UI will be available at `/swagger` or `/swagger/ui` depending on Swashbuckle version.
+Open `http://localhost:4200` to view tasks fetched from `http://localhost:5357`. The API CORS policy allows this local origin.
 
-3. UI (Angular)
-
- - From workspace root, scaffold an Angular app:
-
-```bash
-npm i -g @angular/cli
-ng new bps-ui
-cd bps-ui
-ng serve
-```
-
- - Implement an HTTP service that calls the API endpoints (see `docs/UI.md`).
-
-4. Run & Verify
-
- - Start SQL Server.
- - Ensure the API can connect to the DB.
- - Start the API and navigate to Swagger to test endpoints.
- - Start the Angular dev server and ensure the component displays tasks from the API.
-
-## API endpoints (suggested)
-- `GET /api/health` — returns 200 OK
-- `GET /api/tasks` — list tasks
-- `GET /api/tasks/{id}` — get task
-- `POST /api/tasks` — create task
-- `PUT /api/tasks/{id}` — update task
-- `DELETE /api/tasks/{id}` — delete task
-
-## SQL: Tasks table (see `docs/DB.md`)
-
-```sql
-CREATE TABLE Tasks (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  Title NVARCHAR(200) NOT NULL,
-  Description NVARCHAR(MAX) NULL,
-  IsComplete BIT NOT NULL DEFAULT 0,
-  CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
-);
-```
-
-## Git: commit & push to `main`
-
-```bash
-git add .
-git commit -m "chore: add README and docs"
-git push origin main
-```
+3. Database (when ready)
+ - Run `db/schema.sql` with `psql -U postgres -f db/schema.sql`.
+ - Set `UseDatabase` to `true` in `api/Web.config`.
+ - Replace the PostgreSQL username and password in the `BpsDb` connection string.
 
 ## Docs
 - See `docs/API.md`, `docs/UI.md`, and `docs/DB.md` for examples and snippets.
 
-If you want, I can also scaffold the `api/` and `ui/` folders now — tell me which .NET runtime you prefer (classic .NET Framework or modern .NET 6+/7/8).
+## API Architecture
+
+The API is organized into four layers within the `api/` project:
+
+- `Domain/` — business entities with no infrastructure or HTTP dependencies.
+- `Application/` — use cases and repository contracts.
+- `Infrastructure/` — PostgreSQL and in-memory persistence implementations.
+- `Presentation/` — Web API controllers, Swagger, and composition-root configuration.
+
+Dependencies point inward: Presentation starts Application, Application depends on abstractions, and Infrastructure implements those abstractions.
+

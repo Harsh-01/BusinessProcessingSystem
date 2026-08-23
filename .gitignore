@@ -1,0 +1,6 @@
+api/bin/
+api/obj/
+api/packages/
+ui/node_modules/
+ui/dist/
+.vs/

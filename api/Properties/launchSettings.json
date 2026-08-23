@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "Bps.Api": {
+      "commandName": "Executable",
+      "executablePath": "..\\bin\\Bps.Api.exe",
+      "workingDirectory": "..",
+      "launchBrowser": true,
+      "launchUrl": "http://localhost:5357/swagger/ui/index",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+<main class="shell">
+  <header class="header">
+    <div>
+      <p class="eyebrow">Operations workspace</p>
+      <h1>Business Processing System</h1>
+    </div>
+    <span class="status"><span class="dot"></span> API connected</span>
+  </header>
+
+  <section class="intro">
+    <div>
+      <p class="eyebrow">Task pipeline</p>
+      <h2>Keep work moving.</h2>
+      <p class="muted">A first look at work flowing through your business process.</p>
+    </div>
+    <div class="summary"><strong>{{ tasks.length }}</strong><span>sample tasks</span></div>
+  </section>
+
+  <section class="task-list" aria-labelledby="tasks-heading">
+    <div class="section-heading"><h3 id="tasks-heading">Current tasks</h3><span>{{ tasks.length }} records</span></div>
+    <p *ngIf="loading" class="message">Loading tasks...</p>
+    <p *ngIf="error" class="message error">{{ error }}</p>
+    <article class="task" *ngFor="let task of tasks">
+      <span class="check" [class.complete]="task.isComplete">{{ task.isComplete ? '&#10003;' : '' }}</span>
+      <div><h4>{{ task.title }}</h4><p>{{ task.description || 'No description' }}</p></div>
+      <span class="badge" [class.complete]="task.isComplete">{{ task.isComplete ? 'Complete' : 'Open' }}</span>
+    </article>
+  </section>
+</main>

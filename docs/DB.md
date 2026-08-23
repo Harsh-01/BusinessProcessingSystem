@@ -1,45 +1,33 @@
-# Database (SQL Server) Setup
+# Database (MySQL) Setup
 
-This document contains SQL to create the `BpsDb` database and the `Tasks` table.
+This document contains the MySQL setup and the EF6 Code First mapping for the API.
+Run [`db/schema.sql`](../db/schema.sql) using the MySQL client or MySQL Workbench.
 
-## Create database and table
+## Entity Framework Code First
 
-```sql
--- Create database (run as a user with appropriate privileges)
-CREATE DATABASE BpsDb;
-GO
+The API uses EF6 with the MySQL provider. `BpsDbContext` maps `TaskItem` to
+the `tasks` table, including the existing snake_case columns. The task
+repository uses EF when `UseDatabase` is `true` and keeps the sample-data
+fallback when it is `false`.
 
-USE BpsDb;
-GO
-
-CREATE TABLE Tasks (
-  Id INT IDENTITY(1,1) PRIMARY KEY,
-  Title NVARCHAR(200) NOT NULL,
-  Description NVARCHAR(MAX) NULL,
-  IsComplete BIT NOT NULL DEFAULT 0,
-  CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
-);
-
-INSERT INTO Tasks (Title, Description, IsComplete) VALUES
-('Sample task 1', 'This is a sample task', 0),
-('Sample task 2', 'Another sample', 1);
-```
+The current schema is intentionally not auto-created or migrated. After the
+database details are supplied, set `UseDatabase=true` and replace the `BpsDb`
+connection string in the active configuration file.
 
 ## How to run
 
- - Use SQL Server Management Studio (SSMS) and run the script in a new query window.
- - Or use `sqlcmd`:
+ - With the MySQL client:
 
 ```powershell
-sqlcmd -S localhost -U sa -P "YourPassword" -i docs\DB.md
+mysql -u root -p < db/schema.sql
 ```
 
 ## Connection string
 
-Example `Web.config` (for .NET Framework API):
+Example `Web.config` for the .NET Framework API:
 
 ```xml
 <connectionStrings>
-  <add name="BpsDb" connectionString="Server=localhost;Database=BpsDb;User Id=sa;Password=YourPassword;" providerName="System.Data.SqlClient" />
+  <add name="BpsDb" connectionString="Server=localhost;Port=3306;Database=bpsdb;Uid=root;Pwd=YourPassword;" providerName="MySql.Data.MySqlClient" />
 </connectionStrings>
 ```
